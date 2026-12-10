@@ -143,7 +143,7 @@ git push origin main:gh-pages
 
 El archivo `.nojekyll` tiene que seguir en la raíz para que Pages entregue carpetas y archivos tal cual, sin pasarlos por Jekyll.
 
-Si el sitio no aparece, en el repositorio abre Settings, Pages, y elige la rama `gh-pages` (o `main`) y la carpeta `/` (root). Guarda. La primera vez puede tardar un minuto.
+Si el sitio no aparece, en el repositorio abre Settings, Pages, y elige la rama `gh-pages` (o `main`) y la carpeta `/` (root). Guarda. También puedes dejar que lo publique la acción `.github/workflows/pages.yml` (Settings, Pages, source: GitHub Actions). La primera vez puede tardar un minuto.
 
 Cualquier otro hosting de archivos estáticos también sirve (Netlify, Cloudflare Pages). No hay build. Quien entra necesita poder descargar CheerpJ la primera vez (red hacia `cjrtnc.leaningtech.com`). El servidor tiene que responder peticiones HTTP Range; GitHub Pages y Netlify lo hacen.
 
