@@ -7,39 +7,67 @@
     return UI.main().querySelector(".hoja");
   }
 
+  var ICONOS_MODULO = [
+    '<svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg>',
+    '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M14 17h6"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="M5 6h8M5 12h14M5 18h10"/><path d="m15 4 4 2-4 2M19 16l-4 2 4 2"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="M8 7h11M8 12h11M8 17h7"/><path d="M4 7h.01M4 12h.01M4 17h.01"/></svg>',
+    '<svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="M4 18 9 8l4 6 3-4 4 8z"/></svg>',
+    '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 12h2M14 9l2 2"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="M8 6h8v4H8zM8 14h8v4H8z"/><path d="M12 10v4"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 14 3-4 3 2 4-6"/></svg>',
+  ];
+
+  function anillo() {
+    return '<svg class="anillo" viewBox="0 0 44 44" aria-hidden="true"><circle class="fondo" cx="22" cy="22" r="16"/><circle class="valor" data-anillo cx="22" cy="22" r="16"/></svg>';
+  }
+
   function inicio() {
     var n = UI.hechas();
     var total = Curso.total();
     var html =
-      '<p class="kicker">Tutorías en vivo · español de Chile</p>' +
+      '<section class="hero-escenario">' +
+      '<div><p class="kicker">Tutorías en vivo · español de Chile</p>' +
       "<h1>Java desde cero, hasta donde ya puedes construir.</h1>" +
-      "<p class=\"resumen\">Un recorrido para aprender con Sebastián: del método <code>main</code> a clases, ordenamiento y estructuras de datos. Cada lección tiene explicación, código para ejecutar, un ejercicio y un quiz corto.</p>" +
-      '<div class="hero"><div>' +
-      '<div class="panel" data-progreso role="progressbar" aria-valuemin="0" aria-valuenow="' +
+      '<p class="resumen">Un recorrido para aprender con Sebastián: del método <code>main</code> a clases, ordenamiento y estructuras de datos. Cada lección tiene explicación, un diagrama, código para ejecutar, un ejercicio y un quiz corto.</p>' +
+      '<div class="hero-acciones"><a class="btn primario" href="leccion.html?id=' +
+      encodeURIComponent(Curso.planas()[0].leccion.id) +
+      '"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>Empezar</span></a>' +
+      '<a class="btn secundario" href="referencia.html">Referencia rápida</a>' +
+      '<button type="button" class="btn fantasma" id="reiniciar">Reiniciar progreso</button></div></div>' +
+      '<div class="hero-lado"><div class="panel progreso-hero" data-progreso role="progressbar" aria-valuemin="0" aria-valuenow="' +
       n +
       '" aria-valuemax="' +
       total +
-      '" aria-label="Progreso del curso"><strong>Tu progreso</strong><p class="progreso-texto"><span>' +
+      '" aria-label="Progreso del curso">' +
+      anillo() +
+      '<div><strong>Tu progreso</strong><p class="progreso-texto"><span>' +
       n +
       " de " +
       total +
-      ' lecciones</span></p><div class="barra-progreso"><i></i></div>' +
-      (n === total && total > 0 ? "<p>Recorriste todas las lecciones.</p>" : "<p>El avance queda guardado en este navegador.</p>") +
-      '<p><a class="btn primario" href="leccion.html?id=' +
-      encodeURIComponent(Curso.planas()[0].leccion.id) +
-      '">Empezar</a> <button type="button" class="btn" id="reiniciar">Reiniciar progreso</button></p></div></div>' +
-      '<div class="ventana" aria-hidden="true"><div class="tope"><i></i><i></i><i></i></div><pre><code class="java">public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hola, mundo");\n    }\n}</code></pre></div></div>' +
+      " lecciones</span></p>" +
+      '<div class="barra-progreso"><i></i></div><p class="ayuda-progreso">' +
+      (n === total && total > 0 ? "Recorriste todas las lecciones." : "El avance queda guardado en este navegador.") +
+      "</p></div></div>" +
+      '<div class="ventana" aria-hidden="true"><div class="tope"><i></i><i></i><i></i></div><pre><code class="java">public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hola, mundo");\n    }\n}</code></pre></div></div></section>' +
       "<h2>Módulos</h2><div class=\"grilla\">";
     Curso.modulos.forEach(function (modulo, i) {
       var primera = modulo.lecciones[0];
       html +=
-        '<a class="tarjeta-modulo" href="leccion.html?id=' +
+        '<a class="tarjeta-modulo" data-modulo-id="' +
+        UI.texto(modulo.id) +
+        '" href="leccion.html?id=' +
         encodeURIComponent(primera.id) +
-        '"><span class="num">Módulo ' +
+        '"><div class="mod-top"><span class="icono-mod">' +
+        ICONOS_MODULO[i % ICONOS_MODULO.length] +
+        "</span>" +
+        anillo() +
+        '</div><span class="num">Módulo ' +
         (i + 1) +
-        " · " +
+        ' · <span class="mod-cuenta">0/' +
         modulo.lecciones.length +
-        " lecciones</span><h3>" +
+        "</span></span><h3>" +
         UI.texto(modulo.titulo) +
         "</h3><p>" +
         UI.texto(modulo.descripcion) +

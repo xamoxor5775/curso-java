@@ -12,6 +12,28 @@ var UI = (function () {
     return Resaltar.escapar(s == null ? "" : String(s));
   }
 
+  function ico(nombre) {
+    var d = {
+      play: '<path d="M8 5.5v13l11-6.5z"/>',
+      copy: '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M6 16V5.5A1.5 1.5 0 0 1 7.5 4H15"/>',
+      refresh: '<path d="M20 12a8 8 0 1 1-2.2-5.5"/><path d="M20 4v5h-5"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+      moon: '<path d="M20 14.5A7.5 7.5 0 0 1 9.5 4 7 7 0 1 0 20 14.5z"/>',
+      present: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+      list: '<path d="M8 7h11M8 12h11M8 17h11"/><path d="M4 7h.01M4 12h.01M4 17h.01"/>',
+      menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+      key: '<circle cx="8" cy="14" r="3"/><path d="M11 14h9l-2 2 2 2"/>',
+      eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',
+      check: '<path d="M5 12.5 9.2 17 19 7"/>',
+      external: '<path d="M14 5h5v5"/><path d="M19 5 10 14"/><path d="M16 13.5V18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h4.5"/>',
+    };
+    return '<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24">' + (d[nombre] || "") + "</svg></span>";
+  }
+
+  function botonHtml(clases, icono, etiqueta) {
+    return ico(icono) + "<span>" + etiqueta + "</span>";
+  }
+
   function hechas() {
     var n = 0;
     Curso.planas().forEach(function (item) {
@@ -36,6 +58,27 @@ var UI = (function () {
       var id = a.getAttribute("data-leccion-id");
       var tick = a.querySelector(".tick");
       if (tick) tick.textContent = Progreso.hecha(id) ? "✓" : "";
+    });
+    document.querySelectorAll("[data-anillo]").forEach(function (circulo) {
+      var pct = total ? Math.round((n / total) * 100) : 0;
+      var card = circulo.closest("[data-modulo-id]");
+      if (card) {
+        var mod = null;
+        Curso.modulos.forEach(function (m) {
+          if (m.id === card.getAttribute("data-modulo-id")) mod = m;
+        });
+        if (mod) {
+          var hechasMod = 0;
+          mod.lecciones.forEach(function (l) {
+            if (Progreso.hecha(l.id)) hechasMod++;
+          });
+          pct = mod.lecciones.length ? Math.round((hechasMod / mod.lecciones.length) * 100) : 0;
+          var etiqueta = card.querySelector(".mod-cuenta");
+          if (etiqueta) etiqueta.textContent = hechasMod + "/" + mod.lecciones.length;
+        }
+      }
+      circulo.style.strokeDasharray = "100.5";
+      circulo.style.strokeDashoffset = String(100.5 * (1 - pct / 100));
     });
   }
 
@@ -71,13 +114,13 @@ var UI = (function () {
       "afterbegin",
       '<a class="saltar" href="#contenido">Saltar al contenido</a>' +
         '<header class="cabecera">' +
-        '<button type="button" class="btn pequeno solo-movil" data-accion="menu" aria-expanded="false">Menú</button>' +
+        '<button type="button" class="btn fantasma pequeno solo-movil" data-accion="menu" aria-expanded="false">' + botonHtml("", "menu", "Menú") + '</button>' +
         '<a class="marca" href="index.html"><span class="marca-iso" aria-hidden="true">J</span><span><strong>Java desde cero</strong><small>Curso de Sebastián</small></span></a>' +
         '<div class="progreso-mini" data-progreso role="progressbar" aria-valuemin="0" aria-valuenow="0" aria-valuemax="1" aria-label="Progreso del curso"><span>0 lecciones</span><div class="pista-progreso"><i></i></div></div>' +
         '<div class="acciones">' +
-        '<button type="button" class="btn pequeno" data-accion="indice">Índice</button>' +
-        '<button type="button" class="btn pequeno" data-accion="clase" aria-pressed="false">Modo clase</button>' +
-        '<button type="button" class="btn pequeno" data-accion="tema">Tema</button>' +
+        '<button type="button" class="btn fantasma pequeno" data-accion="indice">' + botonHtml("", "list", "Índice") + '</button>' +
+        '<button type="button" class="btn fantasma pequeno" data-accion="clase" aria-pressed="false">' + botonHtml("", "present", "Modo clase") + '</button>' +
+        '<button type="button" class="btn fantasma pequeno" data-accion="tema">' + botonHtml("", "moon", "Tema oscuro") + '</button>' +
         "</div></header>" +
         '<div class="marco"><button type="button" class="velo" data-accion="cerrar" aria-label="Cerrar menú"></button>' +
         '<nav class="barra-lateral" aria-label="Lecciones">' +
@@ -91,10 +134,13 @@ var UI = (function () {
     if (Progreso.modoClase()) {
       document.documentElement.classList.add("modo-clase");
       document.querySelector('[data-accion="clase"]').setAttribute("aria-pressed", "true");
-      document.querySelector('[data-accion="clase"]').textContent = "Salir del modo clase";
+      document.querySelector('[data-accion="clase"]').innerHTML = botonHtml("", "present", "Salir del modo clase");
     }
-    document.querySelector('[data-accion="tema"]').textContent =
-      document.documentElement.classList.contains("oscuro") ? "Tema claro" : "Tema oscuro";
+    document.querySelector('[data-accion="tema"]').innerHTML = botonHtml(
+      "",
+      document.documentElement.classList.contains("oscuro") ? "sun" : "moon",
+      document.documentElement.classList.contains("oscuro") ? "Tema claro" : "Tema oscuro"
+    );
     pintarProgreso();
     var linkActivo = document.querySelector(".modulo-nav a.activa");
     if (linkActivo) linkActivo.scrollIntoView({ block: "nearest" });
@@ -119,12 +165,12 @@ var UI = (function () {
       } else if (accion === "tema") {
         var oscuro = document.documentElement.classList.toggle("oscuro");
         Progreso.tema(oscuro ? "oscuro" : "claro");
-        b.textContent = oscuro ? "Tema claro" : "Tema oscuro";
+        b.innerHTML = botonHtml("", oscuro ? "sun" : "moon", oscuro ? "Tema claro" : "Tema oscuro");
       } else if (accion === "clase") {
         var on = document.documentElement.classList.toggle("modo-clase");
         Progreso.modoClase(on);
         b.setAttribute("aria-pressed", on ? "true" : "false");
-        b.textContent = on ? "Salir del modo clase" : "Modo clase";
+        b.innerHTML = botonHtml("", "present", on ? "Salir del modo clase" : "Modo clase");
         document.documentElement.classList.toggle("indice-oculto", on);
       } else if (accion === "indice") {
         document.documentElement.classList.toggle("indice-oculto");
@@ -180,19 +226,19 @@ var UI = (function () {
       '<div class="editor">' +
         '<div class="editor-bar"><span>' +
         texto(opciones.archivo || "Main.java") +
-        '</span><span><button type="button" class="btn pequeno" data-rol="restaurar">Restaurar</button> <button type="button" class="btn pequeno" data-rol="copiar">Copiar</button></span></div>' +
+        '</span><span><button type="button" class="btn fantasma pequeno" data-rol="restaurar">' + botonHtml("", "refresh", "Restaurar") + '</button> <button type="button" class="btn fantasma pequeno" data-rol="copiar">' + botonHtml("", "copy", "Copiar") + '</button></span></div>' +
         '<div class="editor-cuerpo"><pre class="numeros" aria-hidden="true"></pre>' +
         '<textarea spellcheck="false" aria-label="Código Java"></textarea></div>' +
         '<div class="entrada-box"' +
         (conEntrada ? "" : " hidden") +
         '><label>Entrada del programa <span class="ayuda-entrada">(como si la escribieras en la terminal, un dato por línea)</span></label>' +
         '<textarea class="stdin" aria-label="Entrada del programa"></textarea></div>' +
-        '<div class="editor-acciones"><button type="button" class="btn primario" data-rol="ejecutar">Ejecutar</button>' +
-        '<button type="button" class="btn pequeno" data-rol="mostrar-entrada"' +
+        '<div class="editor-acciones"><button type="button" class="btn primario" data-rol="ejecutar">' + botonHtml("", "play", "Ejecutar") + '</button>' +
+        '<button type="button" class="btn secundario pequeno" data-rol="mostrar-entrada"' +
         (conEntrada ? " hidden" : "") +
-        ">Agregar entrada (Scanner)</button>" +
-        '<a class="btn pequeno" data-rol="externo" href="https://www.onlinegdb.com/online_java_compiler" target="_blank" rel="noopener">OnlineGDB</a>' +
-        '<a class="btn pequeno" data-rol="externo" href="https://onecompiler.com/java" target="_blank" rel="noopener">OneCompiler</a></div>' +
+        ">" + botonHtml("", "key", "Agregar entrada") + "</button>" +
+        '<a class="btn fantasma pequeno" data-rol="externo" href="https://www.onlinegdb.com/online_java_compiler" target="_blank" rel="noopener">' + botonHtml("", "external", "OnlineGDB") + '</a>' +
+        '<a class="btn fantasma pequeno" data-rol="externo" href="https://onecompiler.com/java" target="_blank" rel="noopener">' + botonHtml("", "external", "OneCompiler") + "</a></div>" +
         '<p class="estado mensaje-estado" role="status"></p>' +
         '<pre class="salida" aria-label="Salida del programa"><span class="placeholder">La salida aparece aquí.</span></pre></div>'
     );
@@ -277,6 +323,10 @@ var UI = (function () {
         div.className = "prosa";
         div.innerHTML = b.html;
         destino.appendChild(div);
+        if (!destino.querySelector(".figura") && window.Diagramas) {
+          var dibujo = Diagramas.html(leccion.id);
+          if (dibujo) destino.insertAdjacentHTML("beforeend", dibujo);
+        }
       } else if (b.tipo === "nota") {
         destino.insertAdjacentHTML(
           "beforeend",
@@ -292,7 +342,7 @@ var UI = (function () {
         var wrap = el(
           '<div class="bloque-codigo"><div class="barra"><span>' +
             texto(b.titulo || "Ejemplo") +
-            '</span><button type="button" class="btn pequeno">Copiar</button></div><pre><code class="java"></code></pre></div>'
+            '</span><button type="button" class="btn fantasma pequeno">' + botonHtml("", "copy", "Copiar") + '</button></div><pre><code class="java"></code></pre></div>'
         );
         wrap.querySelector("code").textContent = b.codigo;
         wrap.querySelector("code").innerHTML = Resaltar.java(b.codigo);
@@ -312,7 +362,7 @@ var UI = (function () {
     var sec = el('<section class="panel" id="ejercicio"><h2>Ejercicio</h2><div class="prosa"></div></section>');
     sec.querySelector(".prosa").innerHTML = ej.enunciado;
     if (ej.pista) {
-      sec.insertAdjacentHTML("beforeend", "<details><summary>Pista</summary><div class=\"prosa\">" + ej.pista + "</div></details>");
+      sec.insertAdjacentHTML("beforeend", '<details class="pista"><summary>' + botonHtml("", "key", "Pista") + '</summary><div class="prosa">' + ej.pista + "</div></details>");
     }
     destino.appendChild(sec);
     if (ej.codigoInicial) {
@@ -326,7 +376,7 @@ var UI = (function () {
       });
     }
     if (ej.solucion || ej.solucionHtml) {
-      var btn = el('<button type="button" class="btn" aria-expanded="false">Ver solución</button>');
+      var btn = el('<button type="button" class="btn secundario" aria-expanded="false">' + botonHtml("", "eye", "Ver solución") + "</button>");
       var sol = el('<div class="solucion" hidden></div>');
       if (ej.solucionHtml) {
         var prosa = document.createElement("div");
@@ -343,7 +393,7 @@ var UI = (function () {
         sol.hidden = !sol.hidden;
         var abierto = !sol.hidden;
         btn.setAttribute("aria-expanded", abierto ? "true" : "false");
-        btn.textContent = abierto ? "Ocultar solución" : "Ver solución";
+        btn.innerHTML = botonHtml("", "eye", abierto ? "Ocultar solución" : "Ver solución");
       });
       sec.appendChild(btn);
       sec.appendChild(sol);
@@ -375,7 +425,7 @@ var UI = (function () {
     });
     form.insertAdjacentHTML(
       "beforeend",
-      '<div class="fila"><button class="btn primario" type="submit">Revisar respuestas</button><button type="button" class="btn" data-reintentar>Reintentar</button></div><p class="estado" role="status"></p>'
+      '<div class="fila"><button class="btn primario" type="submit">' + botonHtml("", "check", "Revisar respuestas") + '</button><button type="button" class="btn fantasma" data-reintentar>' + botonHtml("", "refresh", "Reintentar") + '</button></div><p class="estado" role="status"></p>'
     );
     destino.appendChild(form);
     var estado = form.querySelector(".estado");
